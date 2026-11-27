@@ -31,6 +31,33 @@ export function heightAt(x, z) {
   return (hills + dunes) * flatten + ripples + detail;
 }
 
+const TERRAIN_SIZE = 700;
+const TERRAIN_SEGMENTS = 320;
+
+// Altura exacta de la superficie dibujada (interpola el triángulo de la malla, igual que PlaneGeometry)
+export function groundAt(x, z) {
+  const s = TERRAIN_SIZE / TERRAIN_SEGMENTS;
+  const half = TERRAIN_SIZE / 2;
+  const gx = (x + half) / s, gz = (z + half) / s;
+  const ix = Math.floor(gx), iz = Math.floor(gz);
+  const fx = gx - ix, fz = gz - iz;
+  const x0 = ix * s - half, z0 = iz * s - half;
+  const hb = heightAt(x0, z0 + s), hd = heightAt(x0 + s, z0);
+  if (fx + fz <= 1) {
+    const ha = heightAt(x0, z0);
+    return ha + (hd - ha) * fx + (hb - ha) * fz;
+  }
+  const hc = heightAt(x0 + s, z0 + s);
+  return hc + (hb - hc) * (1 - fx) + (hd - hc) * (1 - fz);
+}
+
+// Normal del terreno por diferencias finitas
+export function normalAt(x, z, target = new THREE.Vector3(), e = 0.5) {
+  const hx = heightAt(x + e, z) - heightAt(x - e, z);
+  const hz = heightAt(x, z + e) - heightAt(x, z - e);
+  return target.set(-hx, 2 * e, -hz).normalize();
+}
+
 // Textura de grano de arena (ruido + ondulitas) que se repite, usada como bumpMap
 function grainTexture(size = 512) {
   const c = document.createElement('canvas');
@@ -58,7 +85,7 @@ function grainTexture(size = 512) {
   return tex;
 }
 
-export function createTerrain(size = 700, segments = 320) {
+export function createTerrain(size = TERRAIN_SIZE, segments = TERRAIN_SEGMENTS) {
   const geo = new THREE.PlaneGeometry(size, size, segments, segments);
   geo.rotateX(-Math.PI / 2);
 

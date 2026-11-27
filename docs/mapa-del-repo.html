@@ -1,0 +1,549 @@
+<title>Mapa de Open MCT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: una columna de lectura (~68ch) con diagramas a todo el ancho, que se desplazan en horizontal en el móvil */
+  :root {
+    --bg: #eef0f1; --panel: #ffffff; --ink: #1a1f24; --muted: #56606a; --rule: #cbd1d6; --line: #7b8590;
+    --rust: #a8451c; --sky: #2b6688; --band: #e3e7ea;
+    --core: #f7e3d8; --core-b: #c0663f;
+    --api: #e0ecf3; --api-b: #5b8fae;
+    --plug: #eef0e8; --plug-b: #868c74;
+    --code-bg: #e6e9ec;
+    --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111418; --panel: #1a1e23; --ink: #e8e4de; --muted: #9aa4ae; --rule: #2d343b; --line: #7a848e;
+      --rust: #e5804f; --sky: #7db8d9; --band: #171b20;
+      --core: #352119; --core-b: #b8613b;
+      --api: #172b38; --api-b: #4f86a6;
+      --plug: #22251f; --plug-b: #7b806c;
+      --code-bg: #1d2228;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111418; --panel: #1a1e23; --ink: #e8e4de; --muted: #9aa4ae; --rule: #2d343b; --line: #7a848e;
+    --rust: #e5804f; --sky: #7db8d9; --band: #171b20;
+    --core: #352119; --core-b: #b8613b;
+    --api: #172b38; --api-b: #4f86a6;
+    --plug: #22251f; --plug-b: #7b806c;
+    --code-bg: #1d2228;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 16px/1.6 var(--f-body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 64px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 72px; }
+  .read { max-width: 68ch; }
+  h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+  h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.01em; }
+  h3 { font-size: 1.15rem; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--sky); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: 3px; }
+  code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+  :not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .eyebrow { font: 500 12px/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--rust); }
+  section { display: grid; gap: 20px; }
+
+  /* Portada: una sola frase */
+  .hero { padding-top: 56px; display: grid; gap: 22px; }
+  .hero h1 {
+    font-size: clamp(1.6rem, 3.3vw, 2.45rem); font-weight: 800; letter-spacing: -0.015em;
+    max-width: 30ch; line-height: 1.14;
+  }
+  .hero h1 em { font-style: normal; color: var(--rust); }
+  .hero .meta { color: var(--muted); font-size: 0.92rem; max-width: 70ch; }
+
+  /* Diagramas */
+  .diagram {
+    background: var(--panel); border: 1px solid var(--rule); border-radius: 10px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .diagram svg { display: block; width: 100%; min-width: 940px; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.86rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+  .sw.core { background: var(--core); border-color: var(--core-b); }
+  .sw.api { background: var(--api); border-color: var(--api-b); }
+  .sw.plug { background: var(--plug); border-color: var(--plug-b); border-style: dashed; }
+  .sw.main { background: var(--rust); border-color: var(--rust); height: 3px; border-radius: 0; border-width: 0; }
+  .sw.help { background: var(--line); border-color: var(--line); height: 2px; border-radius: 0; border-width: 0; }
+
+  svg .band rect { fill: var(--band); }
+  svg .band text { font: 500 11px var(--f-mono); letter-spacing: 0.1em; fill: var(--muted); text-transform: uppercase; }
+  svg .node rect { stroke-width: 1.5; }
+  svg .node.core rect { fill: var(--core); stroke: var(--core-b); }
+  svg .node.api rect { fill: var(--api); stroke: var(--api-b); }
+  svg .node.plug rect { fill: var(--plug); stroke: var(--plug-b); stroke-dasharray: 5 3; }
+  svg .node.step rect { fill: var(--panel); stroke: var(--rust); }
+  svg .node.help rect { fill: var(--api); stroke: var(--api-b); stroke-dasharray: 5 3; }
+  svg .node.datum rect { fill: var(--core); stroke: var(--core-b); }
+  svg .node a:hover rect, svg .node a:focus-visible rect { stroke-width: 3; }
+  svg .node a { outline: none; }
+  svg .t-title { font: 600 14px var(--f-body); fill: var(--ink); }
+  svg .t-sub { font: 400 12px var(--f-body); fill: var(--muted); }
+  svg .t-code { font: 500 12px var(--f-mono); fill: var(--rust); }
+  svg .t-ref { font: 500 10.5px var(--f-mono); fill: var(--sky); text-decoration: underline; }
+  svg .edge { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  svg .edge.main { stroke: var(--rust); stroke-width: 2.2; }
+  svg .ah { fill: var(--line); }
+  svg .ah.main { fill: var(--rust); }
+  svg .elabel { font: 400 11.5px var(--f-body); fill: var(--muted); paint-order: stroke; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
+
+  details.paths { font-size: 0.9rem; }
+  details.paths summary { cursor: pointer; color: var(--muted); }
+  details.paths summary:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+  .tbl { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  td { padding: 6px 10px 6px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+  td:first-child { color: var(--muted); white-space: nowrap; }
+  td a { font-family: var(--f-mono); font-size: 0.92em; word-break: break-all; }
+
+  /* Las 5 piezas */
+  .pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: p; }
+  .pieces li {
+    counter-increment: p; display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 4px 14px;
+    padding-block: 20px; border-top: 1px solid var(--rule);
+  }
+  .pieces li::before {
+    content: counter(p); grid-row: span 3; font: 800 2.2rem/1 var(--f-display); color: var(--rust);
+  }
+  .pieces .ref { font-family: var(--f-mono); font-size: 0.86rem; }
+  .pieces p { color: var(--ink); max-width: 68ch; }
+
+  /* Percy */
+  .steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 14px; max-width: 70ch; }
+  .steps li::marker { font-family: var(--f-display); font-weight: 800; color: var(--rust); }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 16px 18px; overflow-x: auto; margin: 0; font: 13px/1.55 var(--f-mono); color: var(--ink);
+  }
+  pre .c { color: var(--muted); font-style: italic; }
+  .code-label { font: 500 12px var(--f-mono); color: var(--muted); margin-bottom: -12px; }
+  .note {
+    border-left: 3px solid var(--sky); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0;
+    display: grid; gap: 8px; max-width: 72ch;
+  }
+  .note h3 { font-size: 1rem; }
+  .note ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; }
+
+  footer { color: var(--muted); font-size: 0.88rem; display: grid; gap: 8px; border-top: 1px solid var(--rule); padding-top: 20px; }
+  footer ul { margin: 0; padding-left: 1.1rem; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">nasa/openmct · explicado en simple</span>
+    <h1>Open MCT es el <em>tablero de control de misión</em> de la NASA en el navegador: tú le enchufas fuentes de datos y él las muestra en gráficas, tablas y relojes sincronizados en el tiempo.</h1>
+    <p class="meta">Este mapa se hizo leyendo el código del repositorio (commit <code>15ad062</code>, 23 nov 2026). Cada caja lleva su <code>archivo:línea</code>; al hacer clic se abre GitHub en esa línea exacta de esa versión. En el móvil, desliza los diagramas hacia los lados.</p>
+  </header>
+
+  <section id="mapa">
+    <span class="eyebrow">Mapa 1</span>
+    <h2>Cómo está armado</h2>
+    <p class="read">Hay un objeto central, <code>openmct</code>, que crea varias <strong>APIs</strong>. Piensa en ellas como ventanillas: una para objetos, otra para datos, otra para el tiempo… Los <strong>plugins</strong> son piezas que se enchufan y se apuntan en esas ventanillas. Casi todo lo que ves en pantalla, incluso las gráficas, es un plugin.</p>
+    <div class="diagram" role="img" aria-label="Diagrama de la arquitectura de Open MCT: arranque, APIs y plugins">
+      <svg id="map1" viewBox="0 0 1100 520" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw core"></i>Arranque y pantalla</span>
+      <span><i class="sw api"></i>APIs (ventanillas)</span>
+      <span><i class="sw plug"></i>Plugins y mecanismo de enchufe</span>
+    </div>
+    <details class="paths"><summary>Ver las rutas completas del mapa 1</summary><div class="tbl"><table id="paths1"></table></div></details>
+  </section>
+
+  <section id="viaje">
+    <span class="eyebrow">Mapa 2</span>
+    <h2>El viaje de un dato hasta la gráfica</h2>
+    <p class="read">Un <strong>dato</strong> es una medida en un instante, por ejemplo <code>{ utc: 1732700000000, sin: 0.59 }</code>. Las <strong>etiquetas</strong> (metadatos) dicen qué significa cada campo: <code>utc</code> es la hora y va en el eje x; <code>sin</code> es el valor y va en el eje y. Aquí seguimos un dato del generador de ondas de ejemplo hasta que se convierte en un punto en la gráfica.</p>
+    <div class="diagram" role="img" aria-label="Diagrama del recorrido de un dato de telemetría, del proveedor a la gráfica">
+      <svg id="map2" viewBox="0 0 1100 450" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw main"></i>Camino del dato en vivo</span>
+      <span><i class="sw help"></i>Ayudantes que deciden qué y cuándo</span>
+    </div>
+    <p class="read">Además del dato en vivo, al abrir la gráfica se pide el <strong>historial</strong> con <code>request()</code> (<a href="https://github.com/nasa/openmct/blob/15ad062c5175a6959ba9b3af90160bdb90f3756f/src/api/telemetry/TelemetryAPI.js#L470" target="_blank" rel="noopener">TelemetryAPI.js:470</a>). Ese historial entra por el mismo paso 5, de golpe en lugar de uno por uno.</p>
+    <details class="paths"><summary>Ver las rutas completas del mapa 2</summary><div class="tbl"><table id="paths2"></table></div></details>
+  </section>
+
+  <section id="piezas">
+    <span class="eyebrow">Por dónde empezar a leer</span>
+    <h2>Las 5 piezas clave</h2>
+    <ol class="pieces">
+      <li>
+        <h3>MCT, el cerebro</h3>
+        <a class="ref" data-ref="src/MCT.js:77" target="_blank" rel="noopener">src/MCT.js:77</a>
+        <p>Es la clase del objeto <code>openmct</code>. En su constructor (línea 95) crea todas las ventanillas: objetos, telemetría, tiempo, vistas, acciones… y deja instalados unos 30 plugins básicos.</p>
+      </li>
+      <li>
+        <h3>Los plugins</h3>
+        <a class="ref" data-ref="src/MCT.js:435" target="_blank" rel="noopener">src/MCT.js:435</a>
+        <p>Instalar un plugin es solo llamar a una función y pasarle <code>openmct</code>. Por eso todo plugin tiene la misma forma: <code>function install(openmct) { … }</code>, y dentro se apunta en las ventanillas que necesite.</p>
+      </li>
+      <li>
+        <h3>Los objetos</h3>
+        <a class="ref" data-ref="src/api/objects/ObjectAPI.js:47" target="_blank" rel="noopener">src/api/objects/ObjectAPI.js:47</a>
+        <p>Cada cosa del árbol (una carpeta, un sensor, una gráfica guardada) es un objeto con una cédula <code>{ namespace, key }</code>, un tipo y un nombre. Un <em>proveedor de objetos</em> (<code>addProvider</code>, línea 168) es quien sabe cargarlos y guardarlos.</p>
+      </li>
+      <li>
+        <h3>La telemetría</h3>
+        <a class="ref" data-ref="src/api/telemetry/TelemetryAPI.js:167" target="_blank" rel="noopener">src/api/telemetry/TelemetryAPI.js:167</a>
+        <p>La oficina de correos de los datos. Las fuentes se apuntan con <code>addProvider</code>; las vistas piden el historial con <code>request</code> y lo nuevo con <code>subscribe</code>. La oficina busca qué proveedor sabe responder por cada objeto.</p>
+      </li>
+      <li>
+        <h3>El tiempo</h3>
+        <a class="ref" data-ref="src/api/time/TimeContext.js:391" target="_blank" rel="noopener">src/api/time/TimeContext.js:391</a>
+        <p>Un reloj marca la ventana de tiempo que se ve. En tiempo real avanza solo (un tic cada 100 ms); en modo fijo tú eliges inicio y fin. Cuando la ventana cambia, las gráficas vuelven a pedir datos.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="percy">
+    <span class="eyebrow">Nuestro rover</span>
+    <h2>Cómo conectamos Percy</h2>
+    <p class="read">Percy ya calcula en cada cuadro su velocidad, su rumbo y la distancia recorrida (en <code>src/rover.js</code>, dentro de <code>driver.state</code>). Para verlos en Open MCT hay que hacer que la simulación <strong>emita</strong> esos números y escribir un plugin que los <strong>reciba</strong>. Son cuatro piezas pequeñas, todas copiadas del generador de ejemplo:</p>
+    <ol class="steps">
+      <li><strong>Percy emite sus datos.</strong> En el bucle de <code>src/main.js</code>, 10 veces por segundo, enviamos un dato con la hora y los valores por un canal del navegador (<code>BroadcastChannel</code>). Es el mismo ritmo que el reloj de Open MCT.</li>
+      <li><strong>Una carpeta «Percy» en el árbol.</strong> Con <code>objects.addRoot</code> y un proveedor de objetos para el namespace <code>percy</code>. Modelo a copiar: <a data-ref="src/plugins/staticRootPlugin/plugin.js:53" target="_blank" rel="noopener">staticRootPlugin/plugin.js:53</a> y la guía en <a data-ref="API.md:349" target="_blank" rel="noopener">API.md:349</a>.</li>
+      <li><strong>Las etiquetas de cada medida.</strong> Cada objeto lleva <code>telemetry.values</code>: <code>utc</code> como eje x y el valor (con su unidad) como eje y. Open MCT las lee solas, sin código extra (<a data-ref="API.md:457" target="_blank" rel="noopener">API.md:457</a>).</li>
+      <li><strong>El proveedor de telemetría.</strong> <code>subscribe</code> entrega cada dato en vivo y <code>request</code> devuelve el historial guardado en memoria. Forma a copiar: <a data-ref="example/generator/GeneratorProvider.js:42" target="_blank" rel="noopener">GeneratorProvider.js:42</a> y <a data-ref="API.md:532" target="_blank" rel="noopener">API.md:532</a>.</li>
+    </ol>
+    <p class="read">Después, en Open MCT se crea una gráfica (Plot) y se arrastra «Velocidad» dentro. Desde ahí el dato sigue el mismo camino del mapa 2, de los pasos 3 al 8.</p>
+
+    <p class="code-label">Lado Percy · añadir en src/main.js (boceto)</p>
+<pre><code><span class="c">// Fuera del bucle</span>
+const canal = new BroadcastChannel('percy');
+let ultimoEnvio = 0;
+
+<span class="c">// Dentro de renderer.setAnimationLoop(...), después de driver.update(...)</span>
+if (driver &amp;&amp; performance.now() - ultimoEnvio &gt; 100) {
+  ultimoEnvio = performance.now();
+  const s = driver.state;
+  canal.postMessage({
+    utc: Date.now(),                                    <span class="c">// la hora: eje x</span>
+    velocidad: Math.abs(s.speed),                       <span class="c">// m/s</span>
+    rumbo: ((THREE.MathUtils.radToDeg(s.heading) % 360) + 360) % 360, <span class="c">// grados</span>
+    distancia: s.distance,                              <span class="c">// m</span>
+  });
+}</code></pre>
+
+    <p class="code-label">Lado Open MCT · percy-plugin.js (boceto)</p>
+<pre><code>const MEDIDAS = [
+  { key: 'velocidad', name: 'Velocidad', unit: 'm/s' },
+  { key: 'rumbo', name: 'Rumbo', unit: '°' },
+  { key: 'distancia', name: 'Distancia recorrida', unit: 'm' },
+];
+
+export default function PercyPlugin() {
+  return function install(openmct) {
+    <span class="c">// 1. Recibir lo que emite Percy y guardar un historial corto</span>
+    const canal = new BroadcastChannel('percy');
+    const historial = [];
+    const oyentes = new Set();
+    canal.onmessage = ({ data }) =&gt; {
+      historial.push(data);
+      if (historial.length &gt; 20000) historial.shift();
+      oyentes.forEach((avisar) =&gt; avisar(data));
+    };
+
+    <span class="c">// 2. La carpeta «Percy» y sus medidas</span>
+    openmct.types.addType('percy.medida', { name: 'Medida de Percy', cssClass: 'icon-telemetry' });
+    openmct.objects.addRoot({ namespace: 'percy', key: 'percy' });
+    openmct.objects.addProvider('percy', {
+      get(id) {
+        if (id.key === 'percy') {
+          return Promise.resolve({
+            identifier: id, name: 'Percy', type: 'folder', location: 'ROOT',
+            composition: MEDIDAS.map((m) =&gt; ({ namespace: 'percy', key: m.key })),
+          });
+        }
+        const m = MEDIDAS.find((m) =&gt; m.key === id.key);
+        return Promise.resolve({
+          identifier: id, name: m.name, type: 'percy.medida', location: 'percy:percy',
+          <span class="c">// 3. Las etiquetas: qué es x y qué es y</span>
+          telemetry: { values: [
+            { key: 'utc', source: 'utc', name: 'Hora', format: 'utc', hints: { domain: 1 } },
+            { key: 'valor', source: m.key, name: m.name, unit: m.unit, hints: { range: 1 } },
+          ] },
+        });
+      },
+    });
+
+    <span class="c">// 4. El proveedor de telemetría</span>
+    const esPercy = (obj) =&gt; obj.type === 'percy.medida';
+    openmct.telemetry.addProvider({
+      supportsRequest: esPercy,
+      supportsSubscribe: esPercy,
+      request: (obj, { start, end }) =&gt;
+        Promise.resolve(historial.filter((d) =&gt; d.utc &gt;= start &amp;&amp; d.utc &lt;= end)),
+      subscribe(obj, avisar) {
+        oyentes.add(avisar);
+        return () =&gt; oyentes.delete(avisar);
+      },
+    });
+  };
+}</code></pre>
+
+    <div class="note">
+      <h3>Lo que falta decidir antes de construirlo</h3>
+      <ul>
+        <li><strong>Dónde vive Open MCT.</strong> <code>BroadcastChannel</code> solo conecta pestañas del mismo origen (mismo servidor y puerto). La opción más simple es servir Open MCT dentro de nuestro proyecto Vite, con Percy en una pestaña y el tablero en otra; para eso hay que instalar el paquete <code>openmct</code>. Si viven en servidores distintos, hace falta un pequeño servidor WebSocket que reenvíe los datos (Open MCT trae ayuda para eso: <a data-ref="src/api/telemetry/TelemetryAPI.js:111" target="_blank" rel="noopener">TelemetryAPI.js:111</a>).</li>
+        <li><strong>La batería no existe todavía.</strong> Percy no la simula; si la queremos en el tablero, primero hay que inventarle un modelo (por ejemplo, energía del RTG menos consumo al moverse).</li>
+        <li><strong>El código de arriba es un boceto.</strong> Sigue la forma del generador de ejemplo, pero no lo he ejecutado.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Cómo se hizo.</strong> Dos subagentes leyeron el repositorio en paralelo: uno mapeó el núcleo y los plugins, el otro siguió un dato del generador a la gráfica. Cada uno abrió los archivos para confirmar sus números de línea. No se instaló nada ni se modificó el repositorio.</p>
+    <p><strong>Comprobación final.</strong> Antes de publicar se imprimió la línea de cada una de las 41 referencias de esta página, y todas apuntan a lo que dice su caja. Además se abrieron 3 al azar para leerlas con su contexto:</p>
+    <ul>
+      <li><a data-ref="src/plugins/plot/configuration/PlotSeries.js:196" target="_blank" rel="noopener">PlotSeries.js:196</a>: es <code>async fetch(options)</code>; primero se suscribe a lo nuevo (línea 214) y luego pide el historial (línea 228). Coincide con el paso 4.</li>
+      <li><a data-ref="example/generator/plugin.js:29" target="_blank" rel="noopener">generator/plugin.js:29</a>: es la función <code>install</code> del generador, que empieza registrando tipos. Coincide con la caja «Generador».</li>
+      <li><a data-ref="src/plugins/localStorage/plugin.js:25" target="_blank" rel="noopener">localStorage/plugin.js:25</a>: devuelve el <code>install</code> que llama a <code>objects.addProvider</code> (línea 27). Coincide con la caja «LocalStorage».</li>
+    </ul>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const SHA = '15ad062c5175a6959ba9b3af90160bdb90f3756f';
+  const gh = (ref) => {
+    const i = ref.lastIndexOf(':');
+    return `https://github.com/nasa/openmct/blob/${SHA}/${ref.slice(0, i)}#L${ref.slice(i + 1)}`;
+  };
+  const short = (ref) => {
+    const i = ref.lastIndexOf(':');
+    const parts = ref.slice(0, i).split('/');
+    const f = parts.pop();
+    return (f === 'plugin.js' && parts.length ? parts.pop() + '/' + f : f) + ':' + ref.slice(i + 1);
+  };
+
+  // Enlaces de texto con data-ref
+  document.querySelectorAll('a[data-ref]').forEach((a) => {
+    a.href = gh(a.dataset.ref);
+    a.title = a.dataset.ref;
+  });
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const fit = (t, max) => {
+    try {
+      if (t.getComputedTextLength() > max) {
+        t.setAttribute('textLength', max);
+        t.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+      }
+    } catch (_) {}
+  };
+
+  function anchor(n, side, f = 0.5) {
+    if (side === 'l') return [n.x, n.y + n.h * f];
+    if (side === 'r') return [n.x + n.w, n.y + n.h * f];
+    if (side === 't') return [n.x + n.w * f, n.y];
+    return [n.x + n.w * f, n.y + n.h];
+  }
+
+  function draw(svg, { bands = [], nodes, edges }) {
+    const id = svg.id;
+    const defs = el('defs', {}, svg);
+    for (const kind of ['', 'main']) {
+      const m = el('marker', {
+        id: `ah-${id}-${kind || 'n'}`, viewBox: '0 0 10 10', refX: 9, refY: 5,
+        markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse',
+      }, defs);
+      el('path', { d: 'M0,0 L10,5 L0,10 z', class: `ah ${kind}` }, m);
+    }
+
+    for (const b of bands) {
+      const g = el('g', { class: 'band' }, svg);
+      el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 10 }, g);
+      el('text', { x: b.x + 14, y: b.y + 19 }, g).textContent = b.label;
+    }
+
+    const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+
+    const edgeLayer = el('g', {}, svg);
+    for (const e of edges) {
+      const a = anchor(byId[e.from], e.fs || 'r', e.ff ?? 0.5);
+      const b = anchor(byId[e.to], e.ts || 'l', e.tf ?? 0.5);
+      let pts;
+      if (e.via) pts = [a, ...e.via, b];
+      else if (a[0] === b[0] || a[1] === b[1]) pts = [a, b];
+      else if ((e.fs || 'r') === 't' || (e.fs || 'r') === 'b') {
+        const my = e.midY ?? (a[1] + b[1]) / 2;
+        pts = [a, [a[0], my], [b[0], my], b];
+      } else {
+        const mx = (a[0] + b[0]) / 2;
+        pts = [a, [mx, a[1]], [mx, b[1]], b];
+      }
+      el('path', {
+        d: 'M' + pts.map((p) => p.join(',')).join(' L'),
+        class: `edge ${e.main ? 'main' : ''}`,
+        'marker-end': `url(#ah-${id}-${e.main ? 'main' : 'n'})`,
+      }, edgeLayer);
+    }
+
+    const labels = [];
+    for (const n of nodes) {
+      if (n.kind === 'none') continue; // punto invisible, solo sirve de destino de flecha
+      const g = el('g', { class: `node ${n.kind}` }, svg);
+      const link = n.ref ? el('a', { href: gh(n.ref), target: '_blank', rel: 'noopener' }, g) : g;
+      if (n.ref) el('title', {}, link).textContent = `${n.title}: ${n.ref}`;
+      el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8 }, link);
+      const maxW = n.w - 22;
+      let ty = n.y + 22;
+      const title = el('text', { x: n.x + 11, y: ty, class: 't-title' }, link);
+      title.textContent = n.title;
+      labels.push([title, maxW]);
+      for (const s of n.sub || []) {
+        ty += 16;
+        const isCode = s.startsWith('{');
+        const t = el('text', { x: n.x + 11, y: ty + (isCode ? 3 : 0), class: isCode ? 't-code' : 't-sub' }, link);
+        t.textContent = s;
+        labels.push([t, maxW]);
+      }
+      if (n.ref) {
+        const r = el('text', { x: n.x + 11, y: n.y + n.h - 11, class: 't-ref' }, link);
+        r.textContent = short(n.ref);
+        labels.push([r, maxW]);
+      }
+    }
+
+    for (const e of edges.filter((e) => e.label)) {
+      const t = el('text', {
+        x: e.label.x, y: e.label.y, class: 'elabel', 'text-anchor': e.label.anchor || 'start',
+      }, svg);
+      t.textContent = e.label.text;
+    }
+
+    // Ajusta textos largos al ancho de su caja (cuando ya cargaron las fuentes)
+    const doFit = () => labels.forEach(([t, w]) => fit(t, w));
+    doFit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(doFit);
+  }
+
+  function table(tableId, nodes, extras = []) {
+    const tb = document.getElementById(tableId);
+    const rows = nodes.filter((n) => n.ref).map((n) => [n.title, n.ref]).concat(extras);
+    for (const [name, ref] of rows) {
+      const tr = document.createElement('tr');
+      const a = document.createElement('a');
+      a.href = gh(ref); a.target = '_blank'; a.rel = 'noopener'; a.textContent = ref;
+      const td1 = document.createElement('td'); td1.textContent = name;
+      const td2 = document.createElement('td'); td2.appendChild(a);
+      tr.append(td1, td2);
+      tb.appendChild(tr);
+    }
+  }
+
+  // ---------- Mapa 1: arquitectura ----------
+  const A = 40, B = 220, C = 400, H1 = 78;
+  const X5 = [10, 230, 450, 670, 890], W5 = 200;
+  const X6 = [10, 192, 374, 556, 738, 920], W6 = 170;
+  const map1 = {
+    bands: [
+      { x: 4, y: 10, w: 1092, h: 128, label: '1 · Arranque: de la página a la pantalla' },
+      { x: 4, y: 190, w: 1092, h: 128, label: '2 · Las APIs: ventanillas donde todo se apunta' },
+      { x: 4, y: 370, w: 1092, h: 128, label: '3 · Plugins: piezas que se enchufan' },
+    ],
+    nodes: [
+      { id: 'index', kind: 'core', x: X5[0], y: A, w: W5, h: H1, title: 'Página de ejemplo', sub: ['instala los plugins y', 'luego llama a start()'], ref: 'index.html:102' },
+      { id: 'app', kind: 'core', x: X5[1], y: A, w: W5, h: H1, title: 'Nace openmct', sub: ['new MCT() crea el', 'objeto global'], ref: 'openmct.js:35' },
+      { id: 'mct', kind: 'core', x: X5[2], y: A, w: W5, h: H1, title: 'MCT: el cerebro', sub: ['la clase que arma', 'todas las piezas'], ref: 'src/MCT.js:77' },
+      { id: 'start', kind: 'core', x: X5[3], y: A, w: W5, h: H1, title: 'start()', sub: ['espera a la página y', 'monta la pantalla'], ref: 'src/MCT.js:411' },
+      { id: 'layout', kind: 'core', x: X5[4], y: A, w: W5, h: H1, title: 'La pantalla', sub: ['árbol, vista central', 'e inspector (Vue)'], ref: 'src/ui/layout/AppLayout.vue:22' },
+
+      { id: 'objetos', kind: 'api', x: X6[0], y: B, w: W6, h: H1, title: 'Objetos', sub: ['carpetas, sensores,', 'gráficas guardadas'], ref: 'src/api/objects/ObjectAPI.js:68' },
+      { id: 'compo', kind: 'api', x: X6[1], y: B, w: W6, h: H1, title: 'Composición', sub: ['qué hay dentro', 'de cada carpeta'], ref: 'src/api/composition/CompositionAPI.js:45' },
+      { id: 'tipos', kind: 'api', x: X6[2], y: B, w: W6, h: H1, title: 'Tipos', sub: ['catálogo de clases', 'de objeto'], ref: 'src/api/types/TypeRegistry.js:46' },
+      { id: 'tele', kind: 'api', x: X6[3], y: B, w: W6, h: H1, title: 'Telemetría', sub: ['oficina de correos', 'de los datos'], ref: 'src/api/telemetry/TelemetryAPI.js:82' },
+      { id: 'tiempo', kind: 'api', x: X6[4], y: B, w: W6, h: H1, title: 'Tiempo', sub: ['relojes y ventana', 'de tiempo visible'], ref: 'src/api/time/TimeAPI.js:83' },
+      { id: 'vistas', kind: 'api', x: X6[5], y: B, w: W6, h: H1, title: 'Vistas', sub: ['cómo se muestra', 'cada objeto'], ref: 'src/ui/registries/ViewRegistry.js:31' },
+
+      { id: 'ls', kind: 'plug', x: X6[0], y: C, w: W6, h: H1, title: 'LocalStorage', sub: ['guarda objetos en', 'el navegador'], ref: 'src/plugins/localStorage/plugin.js:25' },
+      { id: 'install', kind: 'plug', x: X6[1], y: C, w: W6, h: H1, title: 'install(plugin)', sub: ['llama al plugin y', 'le pasa openmct'], ref: 'src/MCT.js:435' },
+      { id: 'lista', kind: 'plug', x: X6[2], y: C, w: W6, h: H1, title: 'Lista de plugins', sub: ['todos los incluidos', 'en openmct.plugins'], ref: 'src/plugins/plugins.js:97' },
+      { id: 'gen', kind: 'plug', x: X6[3], y: C, w: W6, h: H1, title: 'Generador', sub: ['inventa ondas seno', '(datos de prueba)'], ref: 'example/generator/plugin.js:29' },
+      { id: 'utc', kind: 'plug', x: X6[4], y: C, w: W6, h: H1, title: 'Tiempo UTC', sub: ['reloj local que', 'late cada 100 ms'], ref: 'src/plugins/utcTimeSystem/plugin.js:36' },
+      { id: 'plot', kind: 'plug', x: X6[5], y: C, w: W6, h: H1, title: 'Plot (gráficas)', sub: ['registra la vista', 'de gráfica'], ref: 'src/plugins/plot/plugin.js:34' },
+    ],
+    edges: [
+      { from: 'index', to: 'app' }, { from: 'app', to: 'mct' }, { from: 'mct', to: 'start' }, { from: 'start', to: 'layout' },
+      { from: 'mct', fs: 'b', to: '_apis', ts: 't', label: { x: 540, y: 168, anchor: 'end', text: 'crea todas las APIs (constructor · MCT.js:95)' } },
+      { from: 'layout', fs: 'b', to: 'vistas', ts: 't', midY: 164, label: { x: 982, y: 158, anchor: 'end', text: 'pide la vista correcta · ObjectView.vue:469' } },
+      { from: 'index', fs: 'b', to: 'install', ts: 't', via: [[110, 156], [186, 156], [186, 345], [277, 345]], label: { x: 196, y: 339, text: 'openmct.install(…) por cada plugin' } },
+      { from: 'ls', fs: 't', to: 'objetos', ts: 'b' },
+      { from: 'gen', fs: 't', to: 'tele', ts: 'b' },
+      { from: 'gen', fs: 't', ff: 0.25, to: 'tipos', ts: 'b', tf: 0.75, midY: 349 },
+      { from: 'utc', fs: 't', to: 'tiempo', ts: 'b' },
+      { from: 'plot', fs: 't', to: 'vistas', ts: 'b' },
+    ],
+  };
+  // Punto invisible en el borde de la banda 2: destino de «MCT crea todas las APIs»
+  map1.nodes.push({ id: '_apis', kind: 'none', x: 550, y: 190, w: 0, h: 0 });
+  draw(document.getElementById('map1'), map1);
+  table('paths1', map1.nodes.filter((n) => n.ref), [
+    ['Constructor de MCT', 'src/MCT.js:95'],
+    ['ObjectView pide la vista', 'src/ui/components/ObjectView.vue:469'],
+  ]);
+
+  // ---------- Mapa 2: el viaje de un dato ----------
+  const X4 = [10, 290, 570, 850], W4 = 240, R1 = 150, R2 = 330, H2 = 96;
+  const map2 = {
+    nodes: [
+      { id: 'datum', kind: 'datum', x: 10, y: 18, w: 520, h: 80, title: 'Lo que viaja: un dato', sub: ['{ utc: 1732700000000, sin: 0.59, cos: 0.81, … }'], ref: 'API.md:759' },
+      { id: 'meta', kind: 'help', x: X4[2], y: 18, w: W4, h: 80, title: 'Las etiquetas (metadatos)', sub: ['utc es la hora → eje x', 'sin es el valor → eje y'], ref: 'example/generator/GeneratorMetadataProvider.js:2' },
+      { id: 'clock', kind: 'help', x: X4[3], y: 18, w: W4, h: 80, title: 'El reloj', sub: ['cada 100 ms corre la ventana', 'de tiempo que se ve'], ref: 'src/api/time/TimeContext.js:391' },
+
+      { id: 's1', kind: 'step', x: X4[0], y: R1, w: W4, h: H2, title: '1 · Nace el dato', sub: ['un hilo aparte (Web Worker)', 'calcula seno y coseno de la hora'], ref: 'example/generator/generatorWorker.js:173' },
+      { id: 's2', kind: 'step', x: X4[1], y: R1, w: W4, h: H2, title: '2 · El proveedor lo entrega', sub: ['subscribe() se lo pasa', 'a quien lo pidió'], ref: 'example/generator/GeneratorProvider.js:101' },
+      { id: 's3', kind: 'step', x: X4[2], y: R1, w: W4, h: H2, title: '3 · La oficina de correos', sub: ['la API de telemetría busca el', 'proveedor y reparte a cada vista'], ref: 'src/api/telemetry/TelemetryAPI.js:529' },
+      { id: 's4', kind: 'step', x: X4[3], y: R1, w: W4, h: H2, title: '4 · La serie de la gráfica', sub: ['pide el historial y se suscribe', 'a lo nuevo (una por cada línea)'], ref: 'src/plugins/plot/configuration/PlotSeries.js:196' },
+
+      { id: 's5', kind: 'step', x: X4[3], y: R2, w: W4, h: H2, title: '5 · Se acomoda en orden', sub: ['lee x e y, descarta valores rotos', 'y lo inserta por hora'], ref: 'src/plugins/plot/configuration/PlotSeries.js:436' },
+      { id: 's6', kind: 'step', x: X4[2], y: R2, w: W4, h: H2, title: '6 · La gráfica se entera', sub: ['escucha el aviso «add»', 'y agenda un redibujo'], ref: 'src/plugins/plot/chart/MctChart.vue:388' },
+      { id: 's7', kind: 'step', x: X4[1], y: R2, w: W4, h: H2, title: '7 · Se redibuja el cuadro', sub: ['limpia el lienzo y traza', 'líneas y puntos'], ref: 'src/plugins/plot/chart/MctChart.vue:768' },
+      { id: 's8', kind: 'step', x: X4[0], y: R2, w: W4, h: H2, title: '8 · Píxeles en pantalla', sub: ['WebGL pinta los puntos', '(Canvas 2D si no hay WebGL)'], ref: 'src/plugins/plot/draw/DrawWebGL.js:262' },
+    ],
+    edges: [
+      { from: 'datum', fs: 'b', ff: 120 / 520, to: 's1', ts: 't' },
+      { from: 's1', to: 's2', main: true }, { from: 's2', to: 's3', main: true }, { from: 's3', to: 's4', main: true },
+      { from: 's4', fs: 'b', to: 's5', ts: 't', main: true },
+      { from: 's5', fs: 'l', to: 's6', ts: 'r', main: true }, { from: 's6', fs: 'l', to: 's7', ts: 'r', main: true }, { from: 's7', fs: 'l', to: 's8', ts: 'r', main: true },
+      { from: 'meta', fs: 'b', to: 's4', ts: 't', tf: 0.25, midY: 124, label: { x: 700, y: 118, text: 'x = utc, y = sin · PlotSeries.js:110' } },
+      { from: 'clock', fs: 'b', to: 's4', ts: 't', tf: 0.75, midY: 124 },
+    ],
+  };
+  draw(document.getElementById('map2'), map2);
+  // Nota del reloj, bajo la fila 2
+  const n2 = el('text', { x: 10, y: 444, class: 'elabel' }, document.getElementById('map2'));
+  n2.textContent = 'Cuando el reloj mueve la ventana, la gráfica borra lo viejo o vuelve a pedir datos · MctPlot.vue:798';
+  table('paths2', map2.nodes, [
+    ['Historial: request()', 'src/api/telemetry/TelemetryAPI.js:470'],
+    ['Qué es x y qué es y', 'src/plugins/plot/configuration/PlotSeries.js:110'],
+    ['La gráfica reacciona al reloj', 'src/plugins/plot/MctPlot.vue:798'],
+  ]);
+})();
+</script>
