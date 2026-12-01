@@ -4,7 +4,11 @@
 
 export const WAYPOINTS_URL = 'https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json';
 // Se pide a través del proxy de vite.config.js (la CDN de la NASA no siempre manda CORS)
-const FETCH_URL = '/nasa/mmgis-maps/M20/Layers/json/M20_waypoints.json';
+// En desarrollo pasa por el proxy de Vite. En GitHub Pages (sitio estático, sin proxy) usa la copia
+// que el workflow de despliegue descarga de la NASA justo antes de construir.
+const FETCH_URL = import.meta.env.DEV
+  ? '/nasa/mmgis-maps/M20/Layers/json/M20_waypoints.json'
+  : `${import.meta.env.BASE_URL}data/M20_waypoints.json`;
 const NS = 'nasa.m20';
 
 const fmt = (n, d = 0) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });

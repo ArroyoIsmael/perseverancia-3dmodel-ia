@@ -13,6 +13,7 @@ const nasaProxy = {
 };
 
 export default {
+  base: './', // rutas relativas: funciona también en https://usuario.github.io/repositorio/
   server: { proxy: nasaProxy },
   preview: { proxy: nasaProxy },
 };

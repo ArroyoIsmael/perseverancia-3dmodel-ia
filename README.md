@@ -75,7 +75,7 @@ Los datos de manejos y las fotos se piden a `mars.nasa.gov` en vivo. La CDN de l
 
 Consecuencias:
 - Funciona con `npm run dev` y `npm run preview`.
-- Si se publica como página estática (por ejemplo, en GitHub Pages), harían falta otro proxy o copias locales de los datos.
+- En **GitHub Pages** (sin proxy) el workflow `.github/workflows/deploy.yml` descarga una copia del historial de manejos antes de construir (en cada push a `main` y una vez al día), y las fotos se cargan directo de la NASA. Para activarlo: *Settings → Pages → Source: GitHub Actions*.
 - Sin internet, el paisaje y el rover funcionan, pero el panel muestra «Sin señal» en los datos de la NASA.
 
 Las fotos están **escogidas a mano**, mirándolas una a una, en `src/cameras/photos.json`. No se actualizan solas.

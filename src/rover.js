@@ -10,9 +10,9 @@ const CAMERA_PART = /cam|watson|lens/i;
 const NOT_CAMERA = /cover|wiring|bracket/i;
 
 export async function loadRover() {
-  const draco = new DRACOLoader().setDecoderPath('/draco/');
+  const draco = new DRACOLoader().setDecoderPath(`${import.meta.env.BASE_URL}draco/`);
   const loader = new GLTFLoader().setDRACOLoader(draco);
-  const gltf = await loader.loadAsync('/models/perseverance.glb');
+  const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}models/perseverance.glb`);
   draco.dispose();
 
   const model = gltf.scene;

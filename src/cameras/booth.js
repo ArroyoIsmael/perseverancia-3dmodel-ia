@@ -113,7 +113,8 @@ function createViewer(state) {
     status.hidden = false;
     status.innerHTML = `<div>Recibiendo desde Marte<span>…</span><br><small>${cam.name} · sol ${photo.sol}</small></div>`;
 
-    img.src = photo.url;
+    // Un <img> no necesita CORS: fuera de desarrollo se carga directo de la NASA
+    img.src = import.meta.env.DEV ? photo.url : photo.url.replace(/^\/nasa/, 'https://mars.nasa.gov');
     img
       .decode()
       .then(() => {
